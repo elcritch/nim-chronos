@@ -9,6 +9,7 @@ license       = "MIT or Apache License 2.0"
 skipDirs      = @["tests"]
 
 requires "nim >= 2.2.12",
+         "bearssl >= 0.2.14",
          "httputils >= 0.5.1",
          "results >= 0.5.0",
          "stew >= 0.5.0",

@@ -1,4 +1,6 @@
-## OpenSSL implementation of Chronos TLS streams.
-## Based on Sigils' Chronos OpenSSL adapter; see openssl/LICENSE.sigils.
-import ./openssl/tlsstream as opensslTlsStream
-export opensslTlsStream
+## OpenSSL TLS streams on Unix and upstream BearSSL streams on Windows.
+when defined(windows):
+  include ./tlsstream_bearssl
+else:
+  import ./openssl/tlsstream as opensslTlsStream
+  export opensslTlsStream
