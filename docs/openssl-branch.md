@@ -18,6 +18,13 @@ LibreSSL. LibreSSL versions without `SSL_OP_NO_RENEGOTIATION` support
 TLS 1.3 only in this adapter. Server streams require OpenSSL to preserve
 the configured ticket and session cache behavior.
 
+On macOS 13 or later, client-only builds can pass `-d:chronosSystemLibreSSL`
+to load the LibreSSL that macOS ships. This needs no headers, Homebrew
+packages, or linker flags. It supports TLS 1.2 and 1.3. The bindings enforce
+LibreSSL's own certificate verdict, because Apple's build otherwise falls back
+to the system trust settings without checking the peer name. Do not link that
+library through `sigilsOpenSSLPrefix`, which has no such protection.
+
 This is not a drop-in replacement for direct BearSSL APIs: raw BearSSL trust
 anchors, engine fields, and numeric error codes are not supported. The adapter
 accepts PEM trust anchors and honors `SSL_CERT_FILE` and `SSL_CERT_DIR`.
@@ -28,4 +35,6 @@ To exercise the replacement:
 
 ```sh
 nim c -r --mm:arc --path:. tests/test_openssl_stream.nim
+# macOS only; needs network access
+nim c -r --mm:arc -d:chronosSystemLibreSSL --path:. tests/test_libressl_stream.nim
 ```
