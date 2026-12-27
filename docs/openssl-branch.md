@@ -7,7 +7,7 @@ OpenSSL adapter on Unix. The TLS library depends on the target:
 | --- | --- | --- |
 | macOS 13 or later | LibreSSL shipped with macOS | No |
 | Linux, BSD and other Unix | OpenSSL 3 | Yes |
-| Windows, iOS, or `-d:chronosBearSSL` | Upstream Chronos's BearSSL | Yes |
+| Windows, iOS, Android, or `-d:chronosBearSSL` | Upstream Chronos's BearSSL | Yes |
 
 The adapter and its tests are derived from Sigils and are covered by the MIT
 notice in `chronos/streams/openssl/LICENSE.sigils`. Applications that use it

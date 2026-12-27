@@ -7,9 +7,9 @@ const
   headerPath = currentSourcePath().parentDir / "adapter.h"
 
 when sigilsOpenSSLPrefix.len > 0:
-  {.passC: "-I" & quoteShell(sigilsOpenSSLPrefix / "include").}
-  {.passL: "-L" & quoteShell(sigilsOpenSSLPrefix / "lib").}
-{.passL: "-lssl -lcrypto".}
+  {.passc: "-I" & quoteShell(sigilsOpenSSLPrefix / "include").}
+  {.passl: "-L" & quoteShell(sigilsOpenSSLPrefix / "lib").}
+{.passl: "-lssl -lcrypto".}
 {.compile: "adapter.c".}
 
 {.push header: headerPath, raises: [].}
