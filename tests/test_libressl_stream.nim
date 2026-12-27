@@ -142,9 +142,9 @@ proc runTests() =
     test "does not fall back to the trust settings of macOS":
       # macOS trusts this public site, but the supplied roots do not. Only a
       # current public certificate reaches Apple's fallback in LibreSSL.
-      let addresses = resolveTAddress("badssl.com:443", AddressFamily.IPv4)
+      let addresses = resolveTAddress("www.github.com:443", AddressFamily.IPv4)
       proc accepts(flags: set[TLSFlags]): bool =
-        waitFor accepts(addresses[0], "badssl.com", roots, flags).
+        waitFor accepts(addresses[0], "www.github.com", roots, flags).
           wait(10.seconds)
       check accepts({TLSFlags.NoVerifyHost})
       check not accepts({})

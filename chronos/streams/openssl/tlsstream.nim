@@ -3,8 +3,8 @@
 {.push raises: [].}
 import std/envvars
 from std/net import isIpAddress
-import chronos/[asyncloop, asyncsync, config]
-import chronos/streams/asyncstream
+import ../../[asyncloop, asyncsync, config]
+import ../asyncstream
 when defined(macosx):
   import ./libressl
 else:

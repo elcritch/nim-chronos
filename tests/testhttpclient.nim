@@ -74,6 +74,12 @@ N8r5CwGcIX/XPC3lKazzbZ8baA==
 -----END CERTIFICATE-----
 """
 
+template secureTest(name: string, body: untyped) =
+  # The system LibreSSL that macOS uses by default supports only TLS clients.
+  when not (declared(sigilsChronosOpenSSL) and defined(macosx)):
+    asyncTest name:
+      body
+
 suite "HTTP client testing suite":
   setup:
     let counters = getTrackerCounters()
@@ -1362,61 +1368,61 @@ suite "HTTP client testing suite":
   asyncTest "HTTP all request methods test":
     check (await testMethods(false)) == 18
 
-  asyncTest "HTTP(S) all request methods test":
+  secureTest "HTTP(S) all request methods test":
     check (await testMethods(true)) == 18
 
   asyncTest "HTTP client response streaming test":
     check (await testResponseStreamReadingTest(false)) == 8
 
-  asyncTest "HTTP(S) client response streaming test":
+  secureTest "HTTP(S) client response streaming test":
     check (await testResponseStreamReadingTest(true)) == 8
 
   asyncTest "HTTP client (size) request streaming test":
     check (await testRequestSizeStreamWritingTest(false)) == 2
 
-  asyncTest "HTTP(S) client (size) request streaming test":
+  secureTest "HTTP(S) client (size) request streaming test":
     check (await testRequestSizeStreamWritingTest(true)) == 2
 
   asyncTest "HTTP client (chunked) request streaming test":
     check (await testRequestChunkedStreamWritingTest(false)) == 2
 
-  asyncTest "HTTP(S) client (chunked) request streaming test":
+  secureTest "HTTP(S) client (chunked) request streaming test":
     check (await testRequestChunkedStreamWritingTest(true)) == 2
 
   asyncTest "HTTP client (size + chunked) url-encoded POST test":
     check (await testRequestPostUrlEncodedTest(false)) == 2
 
-  asyncTest "HTTP(S) client (size + chunked) url-encoded POST test":
+  secureTest "HTTP(S) client (size + chunked) url-encoded POST test":
     check (await testRequestPostUrlEncodedTest(true)) == 2
 
   asyncTest "HTTP client (size + chunked) multipart POST test":
     check (await testRequestPostMultipartTest(false)) == 2
 
-  asyncTest "HTTP(S) client (size + chunked) multipart POST test":
+  secureTest "HTTP(S) client (size + chunked) multipart POST test":
     check (await testRequestPostMultipartTest(true)) == 2
 
   asyncTest "HTTP client redirection test":
     check (await testRequestRedirectTest(false, 5)) == "ok-5-200"
 
-  asyncTest "HTTP(S) client redirection test":
+  secureTest "HTTP(S) client redirection test":
     check (await testRequestRedirectTest(true, 5)) == "ok-5-200"
 
   asyncTest "HTTP client maximum redirections test":
     check (await testRequestRedirectTest(false, 4)) == "redirect-true"
 
-  asyncTest "HTTP(S) client maximum redirections test":
+  secureTest "HTTP(S) client maximum redirections test":
     check (await testRequestRedirectTest(true, 4)) == "redirect-true"
 
   asyncTest "HTTP send() cancellation leaks test":
     check await testSendCancelLeaksTest(false)
 
-  asyncTest "HTTP(S) send() cancellation leaks test":
+  secureTest "HTTP(S) send() cancellation leaks test":
     check await testSendCancelLeaksTest(true)
 
   asyncTest "HTTP open() cancellation leaks test":
     check await testOpenCancelLeaksTest(false)
 
-  asyncTest "HTTP(S) open() cancellation leaks test":
+  secureTest "HTTP(S) open() cancellation leaks test":
     check await testOpenCancelLeaksTest(true)
 
   test "HTTPS basic authorization test":

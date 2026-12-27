@@ -7,14 +7,19 @@
 #              MIT license (LICENSE-MIT)
 
 import ../chronos/config
+import ../chronos/streams/tlsstream
 
 import
   ./[
     testmacro, testsync, testsoon, testtime, testfut, testaddress, testdatagram,
     teststream, testserver, testbugs, testnet, testasyncstream, testhttpserver,
-    testshttpserver, testhttpclient, testratelimit, testfutures, testthreadsync,
-    testasyncsemaphore, testmpsc, testdispatcher,
+    testhttpclient, testratelimit, testfutures, testthreadsync, testasyncsemaphore,
+    testmpsc, testdispatcher,
   ]
+
+when not (declared(sigilsChronosOpenSSL) and defined(macosx)):
+  # The system LibreSSL that macOS uses by default supports only TLS clients.
+  import testshttpserver
 
 when (chronosEventEngine in ["epoll", "kqueue"]) or defined(windows):
   # `poll` engine does not support signals and processes.

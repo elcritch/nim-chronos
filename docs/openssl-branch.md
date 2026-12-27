@@ -37,7 +37,11 @@ accepts PEM trust anchors and honors `SSL_CERT_FILE` and `SSL_CERT_DIR`.
 The upstream BearSSL-specific tests in `tests/testasyncstream.nim` apply to
 BearSSL builds.
 
-To exercise the replacement:
+`nimble test` uses the target's default backend with ORC and BearSSL with
+`refc`, which the adapter does not support. On macOS it also runs the LibreSSL
+client tests.
+
+To run only the tests for the adapter:
 
 ```sh
 # macOS; needs network access
