@@ -41,7 +41,7 @@ int sigils_verify(SSL_CTX *ctx, const char *file, const char *dir,
     if (custom || skip_issuer) return 1;
     if (file || dir) return SSL_CTX_load_verify_locations(ctx, file, dir);
 #if defined(__APPLE__)
-    return SSL_CTX_load_verify_file(ctx, "/etc/ssl/cert.pem");
+    return SSL_CTX_load_verify_locations(ctx, "/etc/ssl/cert.pem", NULL);
 #elif defined(_WIN32) && OPENSSL_VERSION_NUMBER >= 0x30200000L
     return SSL_CTX_load_verify_store(ctx, "org.openssl.winstore:");
 #else
@@ -50,10 +50,23 @@ int sigils_verify(SSL_CTX *ctx, const char *file, const char *dir,
 }
 
 int sigils_options(SSL_CTX *ctx, int min, int max, int server, int prefer, long sessions) {
+#if defined(LIBRESSL_VERSION_NUMBER)
+    if (server) return 0;
+#if !defined(SSL_OP_NO_RENEGOTIATION)
+    /* Older LibreSSL cannot disable server-initiated renegotiation. */
+    const int tls13 = 0x0304;
+    if (min < tls13) min = tls13;
+    if (min > max) return 0;
+#endif
+#endif
     if (!SSL_CTX_set_min_proto_version(ctx, min) ||
         !SSL_CTX_set_max_proto_version(ctx, max)) return 0;
-    SSL_CTX_set_options(ctx, SSL_OP_NO_RENEGOTIATION |
-        (prefer ? SSL_OP_CIPHER_SERVER_PREFERENCE : 0));
+    long options = prefer ? SSL_OP_CIPHER_SERVER_PREFERENCE : 0;
+#if defined(SSL_OP_NO_RENEGOTIATION)
+    options |= SSL_OP_NO_RENEGOTIATION;
+#endif
+    SSL_CTX_set_options(ctx, options);
+#if !defined(LIBRESSL_VERSION_NUMBER)
     if (server) {
         /* Use stateful TLS 1.3 tickets only when a cache was requested. */
         SSL_CTX_set_options(ctx, SSL_OP_NO_TICKET);
@@ -66,6 +79,7 @@ int sigils_options(SSL_CTX *ctx, int min, int max, int server, int prefer, long 
             SSL_CTX_set_session_cache_mode(ctx, SSL_SESS_CACHE_OFF);
         }
     }
+#endif
     return 1;
 }
 

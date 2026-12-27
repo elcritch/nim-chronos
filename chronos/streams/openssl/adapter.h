@@ -2,8 +2,8 @@
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 #include <openssl/x509v3.h>
-#if OPENSSL_VERSION_NUMBER < 0x30000000L || defined(LIBRESSL_VERSION_NUMBER)
-#error "Sigils requires OpenSSL 3 or later for -d:chronosOpenSSL"
+#if !defined(LIBRESSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER < 0x30000000L
+#error "The Chronos TLS adapter requires OpenSSL 3 or LibreSSL headers"
 #endif
 
 #ifdef __cplusplus

@@ -11,6 +11,13 @@ Homebrew `openssl@3` by default; `-d:sigilsOpenSSLPrefix=/path/to/openssl`
 selects another installation. Applications must use ARC or ORC, and the
 OpenSSL shared libraries must be available at runtime.
 
+For client-only builds, `-d:sigilsOpenSSLPrefix=/path/to/libressl` can
+select a separately installed LibreSSL with its matching headers and
+libraries. The public macOS SDK does not provide these for Apple's system
+LibreSSL. LibreSSL versions without `SSL_OP_NO_RENEGOTIATION` support
+TLS 1.3 only in this adapter. Server streams require OpenSSL to preserve
+the configured ticket and session cache behavior.
+
 This is not a drop-in replacement for direct BearSSL APIs: raw BearSSL trust
 anchors, engine fields, and numeric error codes are not supported. The adapter
 accepts PEM trust anchors and honors `SSL_CERT_FILE` and `SSL_CERT_DIR`.
