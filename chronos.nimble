@@ -8,8 +8,7 @@ description   = "Networking framework with async/await support"
 license       = "MIT or Apache License 2.0"
 skipDirs      = @["tests"]
 
-requires "nim >= 1.6.16",
-         "bearssl >= 0.2.14",
+requires "nim >= 2.2.12",
          "httputils >= 0.5.1",
          "results >= 0.5.0",
          "stew >= 0.5.0",
