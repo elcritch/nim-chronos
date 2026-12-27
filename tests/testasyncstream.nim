@@ -967,13 +967,19 @@ suite "AsyncStream/ChunkedStream":
     await testChunk(767309, 4457, 173)
     await testChunk(767309, 67000, 67001)
 
+template bearSslTest(name: string, body: untyped) =
+  # These tests use the raw BearSSL API, which the other TLS backends lack.
+  when not declared(sigilsChronosOpenSSL):
+    asyncTest name:
+      body
+
 suite "AsyncStream/TLSStream":
   setup:
     let counters = getTrackerCounters()
   teardown:
     checkLeaks(counters)
 
-  asyncTest "Simple server with RSA self-signed certificate":
+  bearSslTest "Simple server with RSA self-signed certificate":
     var key = TLSPrivateKey.init(SelfSignedRsaKey)
     var cert = TLSCertificate.init(SelfSignedRsaCert)
     var cache = TLSSessionCache.init()
@@ -1021,7 +1027,7 @@ suite "AsyncStream/TLSStream":
     await server.join()
     check string.fromBytes(res) == (testMessage & "\r\n")
 
-  asyncTest "Concurrent read and write":
+  bearSslTest "Concurrent read and write":
     const
       ChunkSize = 16
       TotalSize = 128
@@ -1087,7 +1093,7 @@ suite "AsyncStream/TLSStream":
   ]
 
   for testVector in TestVectors:
-    asyncTest "Server certificate check failure [" & testVector[2] & "]":
+    bearSslTest "Server certificate check failure [" & testVector[2] & "]":
       let key = TLSPrivateKey.init(SelfSignedRsaKey2)
       let cert = TLSCertificate.init(SelfSignedRsaCert2)
 
@@ -1138,7 +1144,7 @@ suite "AsyncStream/TLSStream":
     (767309, 4457, 173),
     (767309, 67000, 67001),
   ]:
-    asyncTest "chunks/" & $datasize & "/" & $writeChunkSize & "/" & $readChunkSize:
+    bearSslTest "chunks/" & $datasize & "/" & $writeChunkSize & "/" & $readChunkSize:
       let key = TLSPrivateKey.init(SelfSignedRsaKey)
       let cert = TLSCertificate.init(SelfSignedRsaCert)
       proc checkVector(inputstr: seq[byte],
@@ -1198,7 +1204,7 @@ suite "AsyncStream/TLSStream":
         data.len == res.len
         string.fromBytes(data) == string.fromBytes(res)
 
-  asyncTest "Custom TrustAnchors":
+  bearSslTest "Custom TrustAnchors":
     let key = TLSPrivateKey.init(SelfSignedRsaKey)
     let cert = TLSCertificate.init(SelfSignedRsaCert)
     let trustAnchors = TrustAnchorStore.new(SelfSignedTrustAnchors)
@@ -1240,7 +1246,7 @@ suite "AsyncStream/TLSStream":
     await server.join()
     check: string.fromBytes(res) == testMessage
 
-  asyncTest "Client certificate authentication":
+  bearSslTest "Client certificate authentication":
     let key = TLSPrivateKey.init(SelfSignedRsaKey)
     let cert = TLSCertificate.init(SelfSignedRsaCert)
     const testMessage = "Client cert test\r\n"
@@ -1298,7 +1304,7 @@ suite "AsyncStream/TLSStream":
     check:
       string.fromBytes(res) == testMessage
 
-  asyncTest "Client certificate authentication (EC)":
+  bearSslTest "Client certificate authentication (EC)":
     let key = TLSPrivateKey.init(SelfSignedEcKey)
     let cert = TLSCertificate.init(SelfSignedEcCert)
     const testMessage = "EC client cert test\r\n"
@@ -1355,7 +1361,7 @@ suite "AsyncStream/TLSStream":
     check:
       string.fromBytes(res) == testMessage
 
-  asyncTest "ALPN negotiation":
+  bearSslTest "ALPN negotiation":
     var key = TLSPrivateKey.init(SelfSignedRsaKey)
     var cert = TLSCertificate.init(SelfSignedRsaCert)
     var serverAlpn = ""

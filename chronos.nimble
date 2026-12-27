@@ -8,7 +8,7 @@ description   = "Networking framework with async/await support"
 license       = "MIT or Apache License 2.0"
 skipDirs      = @["tests"]
 
-requires "nim >= 1.6.16",
+requires "nim >= 2.2.12",
          "bearssl >= 0.2.14",
          "httputils >= 0.5.1",
          "results >= 0.5.0",
@@ -55,6 +55,13 @@ proc run(args, path: string) =
     # Cross-compiled tests need adb or simctl instead of direct host execution.
     exec testRunner & " " & quoteShell(executable)
 
+proc runTestAll(args: string) =
+  # First run tests with `refc` memory manager. The LibreSSL and OpenSSL
+  # backends require ARC or ORC, so these runs use BearSSL.
+  run args & " --mm:refc -d:chronosBearSSL", "tests/testall"
+  if (NimMajor, NimMinor) >= (2, 2): # ORC on 2.0 is too broken to investigate
+    run args & " --mm:orc", "tests/testall"
+
 proc tryExec(cmd: string) =
   try:
     exec cmd
@@ -90,10 +97,12 @@ task benchmarks, "Run benchmarks":
 
 task test, "Run all tests":
   for args in testArguments:
-    # First run tests with `refc` memory manager.
-    run args & " --mm:refc", "tests/testall"
-    if (NimMajor, NimMinor) >= (2, 2): # ORC on 2.0 is too broken to investigate
-      run args & " --mm:orc", "tests/testall"
+    runTestAll args
+
+  when defined(macosx):
+    if testRunner.len == 0: # Not on iOS, which uses BearSSL.
+      for args in ["-d:debug", "-d:release"]:
+        run args & " --mm:orc --path:.", "tests/test_libressl_stream"
 
   # Make sure benchmarks compile
   for f in walkDirRec("benchmarks"):
@@ -108,7 +117,7 @@ task test_v3_compat, "Run all tests in v3 compatibility mode":
   for args in testArguments:
     if (NimMajor, NimMinor) >= (2, 2):
       # First run tests with `refc` memory manager.
-      run args & " --mm:refc -d:chronosHandleException", "tests/testall"
+      run args & " --mm:refc -d:chronosHandleException -d:chronosBearSSL", "tests/testall"
 
     run args & " -d:chronosHandleException", "tests/testall"
 
@@ -119,10 +128,7 @@ task test_libbacktrace, "test with libbacktrace":
     ]
 
     for args in allArgs:
-      # First run tests with `refc` memory manager.
-      run args & " --mm:refc", "tests/testall"
-      if (NimMajor, NimMinor) >= (2, 2):
-        run args & " --mm:orc", "tests/testall"
+      runTestAll args
 
 task api_docs, "Generate API documentation":
   exec nimc & " doc " &
