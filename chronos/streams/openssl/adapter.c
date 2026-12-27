@@ -40,9 +40,7 @@ int sigils_verify(SSL_CTX *ctx, const char *file, const char *dir,
     SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, skip_issuer ? allow_unknown_issuer : NULL);
     if (custom || skip_issuer) return 1;
     if (file || dir) return SSL_CTX_load_verify_locations(ctx, file, dir);
-#if defined(__APPLE__)
-    return SSL_CTX_load_verify_locations(ctx, "/etc/ssl/cert.pem", NULL);
-#elif defined(_WIN32) && OPENSSL_VERSION_NUMBER >= 0x30200000L
+#if defined(_WIN32) && OPENSSL_VERSION_NUMBER >= 0x30200000L
     return SSL_CTX_load_verify_store(ctx, "org.openssl.winstore:");
 #else
     return SSL_CTX_set_default_verify_paths(ctx);

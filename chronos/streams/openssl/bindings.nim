@@ -1,19 +1,14 @@
 ## Private, header-checked bindings. Link libssl and libcrypto together rather
 ## than guessing matching ABI versions from two independent dynlib searches.
 import std/os
-when defined(macosx): import std/strutils
 
 const
   sigilsOpenSSLPrefix {.strdefine.} = ""
-  prefix =
-    when sigilsOpenSSLPrefix.len > 0: sigilsOpenSSLPrefix
-    elif defined(macosx): staticExec("brew --prefix openssl@3").strip
-    else: ""
   headerPath = currentSourcePath().parentDir / "adapter.h"
 
-when prefix.len > 0:
-  {.passC: "-I" & quoteShell(prefix / "include").}
-  {.passL: "-L" & quoteShell(prefix / "lib").}
+when sigilsOpenSSLPrefix.len > 0:
+  {.passC: "-I" & quoteShell(sigilsOpenSSLPrefix / "include").}
+  {.passL: "-L" & quoteShell(sigilsOpenSSLPrefix / "lib").}
 {.passL: "-lssl -lcrypto".}
 {.compile: "adapter.c".}
 

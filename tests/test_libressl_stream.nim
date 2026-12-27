@@ -1,5 +1,4 @@
-## TLS client tests for the LibreSSL that macOS ships. Run on macOS with
-## -d:chronosSystemLibreSSL.
+## TLS client tests for the LibreSSL that macOS ships.
 import std/[importutils, os, osproc, streams, strutils, tempfiles, unittest]
 import chronos
 import chronos/apps/http/httpclient

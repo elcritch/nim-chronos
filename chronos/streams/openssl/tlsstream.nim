@@ -5,7 +5,7 @@ import std/envvars
 from std/net import isIpAddress
 import chronos/[asyncloop, asyncsync, config]
 import chronos/streams/asyncstream
-when defined(chronosSystemLibreSSL):
+when defined(macosx):
   import ./libressl
 else:
   import ./bindings
@@ -489,6 +489,10 @@ proc newTLSServerAsyncStream*(rsource: AsyncStreamReader,
     cache: TLSSessionCache = nil, flags: set[TLSFlags] = {},
     alpnProtocols: openArray[string] = []
 ): TLSAsyncStream {.raises: [TLSStreamInitError, TLSStreamProtocolError].} =
-  let ctx = newContext(true, certificate, privateKey, minVersion, maxVersion,
-    flags, alpnProtocols, cache)
-  wrap(ctx, rsource, wsource, bufferSize, true, "")
+  when defined(macosx):
+    raise newException(TLSStreamInitError,
+      "The system LibreSSL supports only TLS clients; use -d:chronosBearSSL")
+  else:
+    let ctx = newContext(true, certificate, privateKey, minVersion, maxVersion,
+      flags, alpnProtocols, cache)
+    wrap(ctx, rsource, wsource, bufferSize, true, "")

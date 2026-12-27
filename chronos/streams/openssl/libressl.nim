@@ -6,9 +6,6 @@
 ## newer one, and aborts processes that load the unversioned names.
 ##
 ## This module provides the subset of `bindings` that `tlsstream` uses.
-when not defined(macosx):
-  {.error: "-d:chronosSystemLibreSSL requires macOS".}
-
 const
   libssl = "/usr/lib/libssl.48.dylib"
   libcrypto = "/usr/lib/libcrypto.46.dylib"

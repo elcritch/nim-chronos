@@ -1,40 +1,47 @@
 # OpenSSL development branch
 
 This branch replaces `chronos/streams/tlsstream` with the experimental Sigils
-OpenSSL adapter on non-Windows targets. Windows uses upstream Chronos's
-BearSSL implementation, including in cross builds. The OpenSSL adapter and
-its tests are derived from Sigils and are
-covered by the MIT notice in `chronos/streams/openssl/LICENSE.sigils`.
+OpenSSL adapter on Unix. The TLS library depends on the target:
 
-OpenSSL builds need OpenSSL 3 headers and libraries. On macOS, the adapter uses
-Homebrew `openssl@3` by default; `-d:sigilsOpenSSLPrefix=/path/to/openssl`
-selects another installation. Applications must use ARC or ORC, and the
-OpenSSL shared libraries must be available at runtime.
+| Target | TLS library | Servers |
+| --- | --- | --- |
+| macOS 13 or later | LibreSSL shipped with macOS | No |
+| Linux, BSD and other Unix | OpenSSL 3 | Yes |
+| Windows, iOS, or `-d:chronosBearSSL` | Upstream Chronos's BearSSL | Yes |
 
-For client-only builds, `-d:sigilsOpenSSLPrefix=/path/to/libressl` can
-select a separately installed LibreSSL with its matching headers and
-libraries. The public macOS SDK does not provide these for Apple's system
-LibreSSL. LibreSSL versions without `SSL_OP_NO_RENEGOTIATION` support
-TLS 1.3 only in this adapter. Server streams require OpenSSL to preserve
-the configured ticket and session cache behavior.
+The adapter and its tests are derived from Sigils and are covered by the MIT
+notice in `chronos/streams/openssl/LICENSE.sigils`. Applications that use it
+must use ARC or ORC.
 
-On macOS 13 or later, client-only builds can pass `-d:chronosSystemLibreSSL`
-to load the LibreSSL that macOS ships. This needs no headers, Homebrew
-packages, or linker flags. It supports TLS 1.2 and 1.3. The bindings enforce
+## macOS
+
+The bindings load the system LibreSSL at runtime, without headers, Homebrew
+packages, or linker flags. They support TLS 1.2 and 1.3 clients. They enforce
 LibreSSL's own certificate verdict, because Apple's build otherwise falls back
-to the system trust settings without checking the peer name. Do not link that
-library through `sigilsOpenSSLPrefix`, which has no such protection.
+to the system trust settings without checking the peer name. Pass
+`-d:chronosBearSSL` for TLS servers or to avoid the system library.
+
+## Other Unix systems
+
+OpenSSL builds need OpenSSL 3 headers and libraries, and its shared libraries
+must be available at runtime. `-d:sigilsOpenSSLPrefix=/path/to/openssl` selects
+an installation. The prefix can also name a LibreSSL installation for
+client-only builds. LibreSSL versions without `SSL_OP_NO_RENEGOTIATION` support
+TLS 1.3 only in this adapter.
+
+## Compatibility
 
 This is not a drop-in replacement for direct BearSSL APIs: raw BearSSL trust
 anchors, engine fields, and numeric error codes are not supported. The adapter
 accepts PEM trust anchors and honors `SSL_CERT_FILE` and `SSL_CERT_DIR`.
-The upstream BearSSL-specific tests in `tests/testasyncstream.nim` apply on
-Windows.
+The upstream BearSSL-specific tests in `tests/testasyncstream.nim` apply to
+BearSSL builds.
 
 To exercise the replacement:
 
 ```sh
+# macOS; needs network access
+nim c -r --mm:arc --path:. tests/test_libressl_stream.nim
+# Linux and BSD
 nim c -r --mm:arc --path:. tests/test_openssl_stream.nim
-# macOS only; needs network access
-nim c -r --mm:arc -d:chronosSystemLibreSSL --path:. tests/test_libressl_stream.nim
 ```
